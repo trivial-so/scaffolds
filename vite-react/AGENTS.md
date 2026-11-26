@@ -1,5 +1,9 @@
 # AGENTS.md - building this Trivial web app
 
+## Scope discipline
+
+Before adding complexity for a speculative or vanishingly unlikely race or security edge case, explain the concrete failure mode, likelihood, and complexity cost to the user and get their buy-in. Do not silently expand scope for theoretical robustness.
+
 You are working in a **Trivial** project: real Vite + React + TypeScript source that publishes to a
 live web app. Edit these files directly. This file orients any coding agent (Claude Code, Cursor,
 Copilot) to the conventions that keep your work working. Read it first. Deeper references are linked
@@ -133,8 +137,9 @@ request/response only - no timers outliving the request. Clock-driven work goes 
 (see `jobs/README.md`), not in a handler. Full contract: `handlers/README.md`.
 
 **Sign-in** uses the vendored `trivial-auth` toolkit (`src/lib/trivial-auth.ts`):
-`signIn` / `signOut` / `getUser` / `onUser` / `useUser` / `sendPasswordReset`. `signIn()` navigates
-to the hosted sign-in page on the app's own origin (registration happens there too) and brings the
+`signIn` / `signOut` / `getUser` / `onUser` / `useUser`. Your users sign in with a code emailed to
+them — no passwords, nothing to reset (`sendPasswordReset` is retired and does nothing). `signIn()` navigates
+to the hosted sign-in page on the app's own origin (a first-time visitor creates their account there too) and brings the
 visitor back - it resolves with no value, so read the user via `useUser()` / `getUser()`; in the
 workshop preview it opens the test-user picker. Build the sign-in button and the
 signed-in/out states - never password forms. Auth turns on when a non-public table is declared.

@@ -23,7 +23,7 @@
  *
  * ── THE API YOU'LL ACTUALLY USE ──────────────────────────────────────────────
  *   signIn() / signOut()      — start/end a session (preview: opens/clears the Draft-user picker)
- *   sendPasswordReset(email)  — email a managed reset link (Trivial hosts the reset page)
+ *   sendPasswordReset(email)  — retired (no passwords: users sign in with an emailed code); resolves, does nothing
  *   sendVerificationEmail(e)  — email a managed verification link
  *   getUser() / onUser(cb)    — who is signed in ({ id, name?, email?, role? } | null)
  *   useUser()                 — the React hook over all of the above
@@ -155,28 +155,20 @@ export function signOut(): void {
   clearTokens();
 }
 
-// ── password reset / email verification (managed by Trivial) ─────────────────
+// ── email verification (managed by Trivial) ─────────────────
 /**
- * Trigger a password-reset email for `email` (if it's a registered account on this app). Trivial sends a
- * managed reset link to the address; the visitor follows it to a hosted page and sets a new password — you
- * don't build the reset UI. ENUMERATION-SAFE: this ALWAYS resolves and never reveals whether the address has
- * an account, so show a neutral message ("If that email has an account, a reset link is on its way."). No-op
- * in the canvas preview (there are no Live users to email).
+ * @deprecated Published apps sign their users in with an emailed code — there is no password to reset.
+ * `signIn()` is the whole flow (email → code → signed in). Kept so older apps keep compiling; it resolves
+ * without doing anything, exactly as the enumeration-safe contract always allowed.
  */
 export async function sendPasswordReset(email: string): Promise<void> {
-  if (isPreview()) return;
-  if (!isAuthConfigured()) throw new Error('Sign-in is not enabled for this project yet.');
-  await fetch('/__trivial/auth/password-reset', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'omit',
-    body: JSON.stringify({ email }),
-  }).catch(() => { /* enumeration-safe: never surface send state to the caller */ });
+  void email;
+  return;
 }
 
 /**
- * Trigger a verification email for `email`. Same enumeration-safe, no-op-in-preview contract as
- * `sendPasswordReset`. The visitor confirms via the link; the hosted page marks their email verified.
+ * Trigger a verification email for `email`. Enumeration-safe (always resolves) and a no-op in preview.
+ * The visitor confirms via the link; the hosted page marks their email verified.
  */
 export async function sendVerificationEmail(email: string): Promise<void> {
   if (isPreview()) return;
